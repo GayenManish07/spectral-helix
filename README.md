@@ -1,4 +1,4 @@
-# DLMMDD — Spectral-HELIX for Synthetic Image Attribution
+# Spectral-HELIX — Synthetic Image Attribution (DLMMDD Workshop)
 
 [![Competition](https://img.shields.io/badge/Kaggle-DLMMDD%20Workshop%20%28ICANN%29-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge)
 [![Private LB](https://img.shields.io/badge/Private%20LB-%2317%20%7C%200.980666%20Acc-brightgreen)](assets/leaderboard.png)
@@ -118,7 +118,13 @@ All hyperparameters defined in [`src/spectral_helix.py`](src/spectral_helix.py):
 ## Repository Structure
 
 ```text
-DLMMDD/
+spectral-helix/
+├── docs/
+│   ├── architecture.md            # Spectral-HELIX dual-branch design, tensor shapes & parameter budget
+│   ├── methodology.md             # 2D FFT math, gated fusion, EMA, label smoothing, augmentations & TTA
+│   ├── data-pipeline.md           # 10-class dataset audit, train/test resolution shift & SIADataset flow
+│   ├── code-walkthrough.md        # Symbol-by-symbol recall guide of src/spectral_helix.py & quirks
+│   └── experiments-and-results.md # Verified Private LB (#17, 0.980666), checkpoint diagnostics & CLI recipes
 ├── src/
 │   └── spectral_helix.py          # Spectral-HELIX model, augmentations, EMA training & TTA inference CLI
 ├── assets/
@@ -146,8 +152,8 @@ DLMMDD/
 ### 1. Clone and Install Dependencies
 
 ```bash
-git clone https://github.com/GayenManish07/DLMMDD.git
-cd DLMMDD
+git clone https://github.com/GayenManish07/spectral-helix.git
+cd spectral-helix
 python -m venv .venv
 # Linux / macOS:
 source .venv/bin/activate
@@ -224,6 +230,18 @@ python src/spectral_helix.py --mode all
 | `--submission-csv` | `<data-dir>/submission.csv` | Output path for generated Kaggle submission CSV |
 | `--save-path` | `spectral_helix_convnext_best.pth` | Path to save/load the best EMA model checkpoint |
 | `--mode` | `all` | Execution mode: `train`, `infer`, or `all` |
+
+---
+
+## Documentation Index
+
+| Document | What It Covers |
+| :--- | :--- |
+| [`docs/architecture.md`](docs/architecture.md) | End-to-end Spectral-HELIX dual-branch design (ConvNeXt-Tiny + 3× `GlobalFilterBlock` + sigmoid gate + EMA), exact layer-by-layer tensor shapes (`rfft2`/`irfft2`), parameter budget (`28.12M` params), and repository layout. |
+| [`docs/methodology.md`](docs/methodology.md) | Frequency-domain forensic motivation and exact mathematical formulations: orthonormal 2D FFT filtering, gated fusion, label-smoothed CrossEntropy (`0.05`), differential AdamW (`5e-5`/`5e-4`), cosine schedule, EMA (`0.999`), `RandomJPEG_Compression`, and 2-view flip TTA. |
+| [`docs/data-pipeline.md`](docs/data-pipeline.md) | Verified dataset audit (`7,000` train / `3,000` test across all 10 `sources.txt` classes), train-vs-test resolution perturbation findings (`2` vs `1,163` sizes), `SIADataset` dynamic alias/path resolution, corrupt-image fallback, and `submission.csv` schema. |
+| [`docs/code-walkthrough.md`](docs/code-walkthrough.md) | Symbol-by-symbol recall guide of [`src/spectral_helix.py`](src/spectral_helix.py) (`CONFIG`, CLI & `DLMMDD_DATA_DIR`, transforms, dataset, modules, training loop, TTA inference) plus honest implementation notes and quirks. |
+| [`docs/experiments-and-results.md`](docs/experiments-and-results.md) | DLMMDD Workshop (ICANN) overview, verified Private LB results (`#17`, `▼ 6`, `0.980666`, `4` entries), trained checkpoint inspection (`gate = 0.4979`), hyperparameter reference, and copy-pasteable CLI recipes. |
 
 ---
 
