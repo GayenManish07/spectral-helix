@@ -174,20 +174,24 @@ A critical architectural detail in [`SpectralHELIX.__init__`](../src/spectral_he
 | [`README.md`](../README.md) | Project overview, leaderboard summary, quickstart, CLI reference, and documentation index. |
 | [`src/spectral_helix.py`](../src/spectral_helix.py) | Self-contained 434-line CLI module containing `CONFIG`, transforms, `SIADataset`, `EMA`, `GlobalFilterBlock`, `SpectralHELIX`, training engine, and flip-TTA inference. |
 | [`assets/leaderboard.png`](../assets/leaderboard.png) | Verified Kaggle Private Leaderboard screenshot (#17, `0.980666`, 4 entries). |
+| [`submission_pseudo.csv`](../submission_pseudo.csv) | Tracked best Kaggle competition submission (`3,000` test predictions, `ID,TARGET`, `20,688 B`, balanced `276–322` across classes `0`–`9`). |
+| [`Data/README.md`](../Data/README.md) | Tracked dataset download & layout guide linking to the [Kaggle Data Page](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge/data) and Kaggle CLI command. |
+| [`Data/Data/Training/README.md`](../Data/Data/Training/README.md) | Tracked placeholder for the `7,000` labeled training PNGs (safe for `SIADataset`, which reads CSV rows rather than directory listings). |
+| [`Data/Data/Test/README.md`](../Data/Data/Test/README.md) | Tracked placeholder for the `3,000` unlabeled test PNGs. |
 | [`requirements.txt`](../requirements.txt) | Minimum Python package versions (`torch>=2.1.0`, `torchvision>=0.16.0`, `pandas>=2.0.0`, `pillow>=10.0.0`). |
-| [`.gitignore`](../.gitignore) | Excludes raw datasets (`Data/`), model checkpoints (`*.pth`), and CSV files (`*.csv`) from Git history. |
+| [`.gitignore`](../.gitignore) | Excludes raw dataset images/CSVs, `sample_submission.csv`, and `.pth` checkpoints while tracking `submission_pseudo.csv` and `Data/` placeholder READMEs. |
 | `docs/*.md` | Five-part technical recall suite (`architecture`, `methodology`, `data-pipeline`, `code-walkthrough`, `experiments-and-results`). |
 
 ### Local-Only Runtime Artifacts (Excluded via [`.gitignore`](../.gitignore))
 
 | Local Path | Role |
 | :--- | :--- |
-| `Data/Data/Training/` & `Data/Data/Test/` | 7,000 training PNGs and 3,000 test PNGs from Kaggle. |
+| `Data/Data/Training/*.png` & `Data/Data/Test/*.png` | 7,000 training PNGs and 3,000 test PNGs downloaded from [Kaggle](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge/data). |
 | `Data/Data/training.csv` & `Data/Data/test.csv` | Split metadata (`ID,path,y` and `ID,path`). |
 | `Data/Data/sources.txt` | Index-to-generator mapping for classes `0`–`9`. |
 | `Data/Data/sample_submission.csv` (and root copy) | 3,000-row Kaggle submission template (`ID,TARGET`). |
-| `spectral_helix_convnext_best.pth` | Saved best EMA `state_dict` (`107.33 MB`, 190 tensors). |
-| `Data/Data/submission.csv` | Generated Kaggle test predictions (`ID,TARGET`). |
+| `spectral_helix_convnext_best.pth` | Saved best EMA `state_dict` (`107.33 MB`, 190 tensors) — **not committed to Git**; reproduced locally via [`src/spectral_helix.py`](../src/spectral_helix.py). |
+| `Data/Data/submission.csv` | Default output path for locally generated TTA test predictions (`ID,TARGET`). |
 
 ---
 

@@ -8,6 +8,8 @@ This document provides a complete empirical audit of the **DLMMDD Workshop (ICAN
 
 ## 1. Dataset Composition Overview
 
+> **Downloading the Dataset:** Raw PNG images and dataset CSVs are ignored by [`.gitignore`](../.gitignore). Obtain the official files from the **[DLMMDD Competition Data Page](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge/data)** ([Competition Overview](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge)) via `kaggle competitions download -c dlmmdd-workshop-synthetic-source-attribution-challenge` and unpack into `Data/`. Full layout and split notes live in [`Data/README.md`](../Data/README.md), [`Data/Data/Training/README.md`](../Data/Data/Training/README.md), and [`Data/Data/Test/README.md`](../Data/Data/Test/README.md). Because `SIADataset` resolves image paths exclusively from CSV rows rather than listing folders, those placeholder `README.md` files inside `Data/` are 100% loader-safe. No `.pth` checkpoints are committed—reproduce `spectral_helix_convnext_best.pth` locally via [`src/spectral_helix.py`](../src/spectral_helix.py).
+
 All statistics below were verified directly against the local competition dataset (`Data/Data/training.csv`, `Data/Data/test.csv`, `Data/Data/sources.txt`, `sample_submission.csv`, and all 10,000 PNG image headers in `Data/Data/Training/` and `Data/Data/Test/`):
 
 | Metric | Training Split | Test Split | Combined Corpus |
@@ -182,6 +184,47 @@ ID,TARGET
 ```
 
 [`generate_submission()`](../src/spectral_helix.py#L369-L410) preserves the exact `test.csv` ordering (`shuffle=False`), casts predicted class indices via `pred.item()` (`0`–`9`), explicitly enforces column order `submission_df[["ID", "TARGET"]]`, creates parent directories if needed, and writes without row indices (`index=False`) to `CONFIG["submission_csv"]` (default `Data/Data/submission.csv`).
+
+### Tracked Best Submission: [`submission_pseudo.csv`](../submission_pseudo.csv) (3,000 rows)
+
+Unlike raw dataset CSVs and `sample_submission.csv` (which remain ignored via [`.gitignore`](../.gitignore)), the repository tracks the best Kaggle submission at root as [`submission_pseudo.csv`](../submission_pseudo.csv):
+
+- **File Size & Schema:** `20,688` bytes, `3,001` lines (`1` header `ID,TARGET` + `3,000` prediction rows), `0` null/missing values.
+- **ID Alignment:** `100%` exact sequence parity with `Data/Data/test.csv` (`ID` `6 .. 9998`).
+- **Head (first 5 rows) & Tail (last 5 rows):**
+
+```csv
+ID,TARGET
+6,6
+12,1
+16,7
+17,1
+18,6
+...
+9989,0
+9993,0
+9994,7
+9995,5
+9998,1
+```
+
+- **Verified Predicted Class Distribution (`0`–`9`, mapped via `Data/Data/sources.txt`):**
+
+| Class ID | Synthetic Generator | Predicted Count | Share of Test Set |
+| :---: | :--- | :---: | :---: |
+| `0` | **AuraFlow** | `304` | `10.13%` |
+| `1` | **Freepik** | `300` | `10.00%` |
+| `2` | **Lumina** | `299` | `9.97%` |
+| `3` | **Photon** | `304` | `10.13%` |
+| `4` | **Pixart(sigma)** | `305` | `10.17%` |
+| `5` | **Playground v2.5** | `298` | `9.93%` |
+| `6` | **StableDiffusion3** | `322` | `10.73%` |
+| `7` | **StableDiffusion3.5** | `276` | `9.20%` |
+| `8` | **StableDiffusionXL-Turbo** | `300` | `10.00%` |
+| `9` | **Tencent Hunyuan** | `292` | `9.73%` |
+| **Total** | **10 Closed-Set Generators** | **`3,000`** | **`100.00%`** |
+
+Predictions are tightly balanced around the expected `300 / class` prior (range `276–322`, population std `10.89`).
 
 ### Submission Sanity Checklist
 

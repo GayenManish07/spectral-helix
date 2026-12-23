@@ -29,6 +29,7 @@ This document consolidates the verified **DLMMDD Workshop (ICANN)** Kaggle compe
 | **Public → Private Rank Movement** | **`▼ 6`** (stood at **#11** on Public LB before finalizing at **#17** on Private LB) |
 | **Private LB Score** | **`0.980666`** (**98.07%** Categorization Accuracy) |
 | **Total Submissions (Entries)** | **`4`** |
+| **Tracked Best Submission** | [`submission_pseudo.csv`](../submission_pseudo.csv) (`3,000` test predictions, `20,688 B`, `ID,TARGET`) |
 
 ![Kaggle Private Leaderboard — Manish Gayen (#17, 0.980666)](../assets/leaderboard.png)
 
@@ -46,11 +47,31 @@ This document consolidates the verified **DLMMDD Workshop (ICANN)** Kaggle compe
 - **Razor-thin top-20 margins**: Scores near #17 are quantized in steps of `0.000667` ($\approx 1/1500$ or $2/3000$). Spectral-HELIX finished just **1 step (`0.000667`) behind #16** and **4 steps (`0.002667`) behind #15**—achieving `98.07%` accuracy on heavily cropped, resized, and degraded synthetic images with only **4 total competition entries** (compared to 26–52 entries by neighboring teams).
 - **Strong perturbation generalization**: Despite `56.77%` of test images deviating from the native `1024²`/`512²` training resolutions (`21.13%` non-square), the dual-domain ConvNeXt-Tiny + 2D FFT architecture + compression-aware augmentation + EMA + horizontal-flip TTA sustained `>98%` closed-set attribution accuracy.
 
+### Tracked Best Submission ([`submission_pseudo.csv`](../submission_pseudo.csv))
+
+The best competition submission is tracked directly at repository root as [`submission_pseudo.csv`](../submission_pseudo.csv) (`20,688` bytes, `3,000` prediction rows, columns `ID,TARGET`, `0` nulls, exact `ID` order parity with `Data/Data/test.csv` from `6` to `9998`):
+
+| Class ID | Generator (`sources.txt`) | Predicted Test Count | Predicted Share |
+| :---: | :--- | :---: | :---: |
+| `0` | AuraFlow | `304` | `10.13%` |
+| `1` | Freepik | `300` | `10.00%` |
+| `2` | Lumina | `299` | `9.97%` |
+| `3` | Photon | `304` | `10.13%` |
+| `4` | Pixart(sigma) | `305` | `10.17%` |
+| `5` | Playground v2.5 | `298` | `9.93%` |
+| `6` | StableDiffusion3 | `322` | `10.73%` |
+| `7` | StableDiffusion3.5 | `276` | `9.20%` |
+| `8` | StableDiffusionXL-Turbo | `300` | `10.00%` |
+| `9` | Tencent Hunyuan | `292` | `9.73%` |
+| **Total** | **10 Closed-Set Generators** | **`3,000`** | **`100.00%`** |
+
+> **Artifact Policy:** [`submission_pseudo.csv`](../submission_pseudo.csv) is the sole CSV tracked in Git. All other CSVs (`sample_submission.csv`, `Data/Data/*.csv`), raw PNG images, and `.pth` model checkpoints remain ignored via [`.gitignore`](../.gitignore). No `.pth` checkpoints are committed; reproduce `spectral_helix_convnext_best.pth` locally using [`src/spectral_helix.py`](../src/spectral_helix.py).
+
 ---
 
 ## 3. Trained Checkpoint Diagnostics (`spectral_helix_convnext_best.pth`)
 
-Direct read-only inspection of the local trained EMA checkpoint (`spectral_helix_convnext_best.pth`, excluded from Git via [`.gitignore`](../.gitignore)) verifies the exact saved model state that produced the submission:
+Direct read-only inspection of the local trained EMA checkpoint (`spectral_helix_convnext_best.pth`, **not committed to Git**—excluded via [`.gitignore`](../.gitignore) and reproducible via [`src/spectral_helix.py`](../src/spectral_helix.py)) verifies the exact saved model state:
 
 | Checkpoint Property | Verified Value |
 | :--- | :--- |
@@ -122,12 +143,14 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Download and unpack the Kaggle competition dataset (requires Kaggle API credentials and competition rule acceptance):
+Download and unpack the competition dataset from the **[DLMMDD Competition Data Page](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge/data)** ([Competition Overview](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge)) using the Kaggle CLI (requires Kaggle API credentials and competition rule acceptance):
 
 ```bash
 kaggle competitions download -c dlmmdd-workshop-synthetic-source-attribution-challenge
 unzip dlmmdd-workshop-synthetic-source-attribution-challenge.zip -d Data/
 ```
+
+Expected layout and split instructions are tracked in [`Data/README.md`](../Data/README.md), [`Data/Data/Training/README.md`](../Data/Data/Training/README.md), and [`Data/Data/Test/README.md`](../Data/Data/Test/README.md). No `.pth` checkpoints are committed to Git—run `--mode train` or `--mode all` below to train and save `spectral_helix_convnext_best.pth` locally.
 
 ### 5.2 Inspect CLI Flags (Fast Help — No PyTorch Import Required)
 

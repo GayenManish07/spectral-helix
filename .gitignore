@@ -1,6 +1,16 @@
-# Local datasets & raw data
-Data/
+# Local datasets & raw data (keep placeholder READMEs tracked)
 data/
+!Data/
+Data/*
+!Data/README.md
+!Data/Data/
+Data/Data/*
+!Data/Data/Training/
+Data/Data/Training/*
+!Data/Data/Training/README.md
+!Data/Data/Test/
+Data/Data/Test/*
+!Data/Data/Test/README.md
 *.zip
 *.tar
 *.tar.gz
@@ -13,8 +23,9 @@ data/
 *.safetensors
 checkpoints/
 
-# CSV datasets & Kaggle submissions
+# CSV datasets & Kaggle submissions (track only best competition submission)
 *.csv
+!/submission_pseudo.csv
 
 # Python bytecode & caches
 __pycache__/

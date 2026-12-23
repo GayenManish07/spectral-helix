@@ -22,6 +22,7 @@ Given a synthetically generated image—potentially degraded by cropping, resizi
 | **Final (Private) Rank** | **#17** (moved `▼ 6` from Public LB) |
 | **Private LB Score** | **`0.980666`** (98.07% Categorization Accuracy) |
 | **Entries** | `4` |
+| **Tracked Best Submission** | [`submission_pseudo.csv`](submission_pseudo.csv) (`3,000` predictions, `ID,TARGET`, balanced across classes `0`–`9`) |
 
 ![Kaggle Private Leaderboard — Manish Gayen (#17, 0.980666)](assets/leaderboard.png)
 
@@ -70,28 +71,30 @@ flowchart TD
 
 ## Dataset & Generator Classes
 
-The competition dataset consists of **10,000 PNG images** across 10 synthetic image generators:
+The competition dataset ([Kaggle Data Page](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge/data)) consists of **10,000 PNG images** across 10 synthetic image generators. Placeholder guides for the expected directory layout are tracked in [`Data/README.md`](Data/README.md), [`Data/Data/Training/README.md`](Data/Data/Training/README.md), and [`Data/Data/Test/README.md`](Data/Data/Test/README.md):
 
-| Split | Images | Metadata File | Schema | Notes |
+| Split | Images | Metadata / Output File | Schema | Notes |
 | :--- | :---: | :--- | :--- | :--- |
-| **Training** | 7,000 | `Data/Data/training.csv` | `ID,path,y` | Perfectly balanced: **700 images per class** across all 10 generators |
-| **Test** | 3,000 | `Data/Data/test.csv` | `ID,path` | Unlabeled test set with varied post-processing / crop dimensions |
-| **Submission** | 3,000 | `sample_submission.csv` | `ID,TARGET` | One predicted integer generator ID (`0`–`9`) per test `ID` |
+| **Training** | 7,000 | `Data/Data/training.csv` ([split guide](Data/Data/Training/README.md)) | `ID,path,y` | Perfectly balanced: **700 images per class** across all 10 generators |
+| **Test** | 3,000 | `Data/Data/test.csv` ([split guide](Data/Data/Test/README.md)) | `ID,path` | Unlabeled test set with varied post-processing / crop dimensions |
+| **Submission Template** | 3,000 | `Data/Data/sample_submission.csv` *(ignored)* | `ID,TARGET` | Kaggle format template (`ID` `6`–`9998`) |
+| **Tracked Best Submission** | 3,000 | [`submission_pseudo.csv`](submission_pseudo.csv) *(tracked, `20,688 B`)* | `ID,TARGET` | Best competition submission; `0` nulls, exact `test.csv` ID parity |
 
-### 10 Synthetic Source Classes (`Data/Data/sources.txt`)
+### 10 Synthetic Source Classes (`Data/Data/sources.txt`) & Best Submission Distribution
 
-| Class ID | Synthetic Generator |
-| :---: | :--- |
-| `0` | AuraFlow |
-| `1` | Freepik |
-| `2` | Lumina |
-| `3` | Photon |
-| `4` | Pixart(sigma) |
-| `5` | Playground v2.5 |
-| `6` | StableDiffusion3 |
-| `7` | StableDiffusion3.5 |
-| `8` | StableDiffusionXL-Turbo |
-| `9` | Tencent Hunyuan |
+| Class ID | Synthetic Generator | Train Images | `submission_pseudo.csv` Predictions | Test Pred Share |
+| :---: | :--- | :---: | :---: | :---: |
+| `0` | AuraFlow | `700` | `304` | `10.13%` |
+| `1` | Freepik | `700` | `300` | `10.00%` |
+| `2` | Lumina | `700` | `299` | `9.97%` |
+| `3` | Photon | `700` | `304` | `10.13%` |
+| `4` | Pixart(sigma) | `700` | `305` | `10.17%` |
+| `5` | Playground v2.5 | `700` | `298` | `9.93%` |
+| `6` | StableDiffusion3 | `700` | `322` | `10.73%` |
+| `7` | StableDiffusion3.5 | `700` | `276` | `9.20%` |
+| `8` | StableDiffusionXL-Turbo | `700` | `300` | `10.00%` |
+| `9` | Tencent Hunyuan | `700` | `292` | `9.73%` |
+| **Total** | **10 Generators** | **`7,000`** | **`3,000`** | **`100.00%`** |
 
 ---
 
@@ -129,21 +132,30 @@ spectral-helix/
 │   └── spectral_helix.py          # Spectral-HELIX model, augmentations, EMA training & TTA inference CLI
 ├── assets/
 │   └── leaderboard.png            # Kaggle Private Leaderboard screenshot (#17, 0.980666)
+├── Data/
+│   ├── README.md                  # Tracked Kaggle dataset download & layout instructions
+│   └── Data/
+│       ├── Training/
+│       │   └── README.md          # Tracked placeholder for 7,000 training PNGs
+│       └── Test/
+│           └── README.md          # Tracked placeholder for 3,000 test PNGs
+├── submission_pseudo.csv          # Tracked best Kaggle submission (3,000 test predictions, ID,TARGET)
 ├── requirements.txt               # Python package dependencies
-├── .gitignore                     # Excludes local datasets, model weights (.pth), and CSV submissions
+├── .gitignore                     # Ignores raw images, other CSVs & .pth weights; tracks submission_pseudo.csv & Data READMEs
 ├── README.md                      # Project documentation
 │
 │   # Local-only artifacts (excluded from Git via .gitignore)
-├── Data/
-│   └── Data/
-│       ├── Training/              # 7,000 training PNGs (0.png ..)
-│       ├── Test/                  # 3,000 test PNGs
-│       ├── training.csv           # Columns: ID,path,y
-│       ├── test.csv               # Columns: ID,path
-│       ├── sources.txt            # Class index to generator name mapping
-│       └── sample_submission.csv  # Columns: ID,TARGET
-└── spectral_helix_convnext_best.pth  # Saved best EMA checkpoint (generated by training)
+├── Data/Data/
+│   ├── Training/*.png             # 7,000 training PNGs (downloaded from Kaggle)
+│   ├── Test/*.png                 # 3,000 test PNGs (downloaded from Kaggle)
+│   ├── training.csv               # Columns: ID,path,y
+│   ├── test.csv                   # Columns: ID,path
+│   ├── sources.txt                # Class index to generator name mapping
+│   └── sample_submission.csv      # Columns: ID,TARGET
+└── spectral_helix_convnext_best.pth  # Saved best EMA checkpoint (not committed; reproduced via src/spectral_helix.py)
 ```
+
+> **Note on Weights & Data:** No `.pth` model checkpoints or raw Kaggle images/metadata CSVs are committed to Git. Only the best competition submission ([`submission_pseudo.csv`](submission_pseudo.csv)) and the directory placeholder guides ([`Data/README.md`](Data/README.md), [`Data/Data/Training/README.md`](Data/Data/Training/README.md), [`Data/Data/Test/README.md`](Data/Data/Test/README.md)) are tracked. Reproduce `spectral_helix_convnext_best.pth` locally using [`src/spectral_helix.py`](src/spectral_helix.py).
 
 ---
 
@@ -167,14 +179,16 @@ pip install -r requirements.txt
 
 ### 2. Download the Kaggle Dataset
 
-Download and extract the competition files using the [Kaggle CLI](https://github.com/Kaggle/kaggle-api) (requires accepting the competition rules on Kaggle):
+Download and extract the competition files from the **[DLMMDD Competition Data Page](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge/data)** ([Competition Overview](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge)) using the [Kaggle CLI](https://github.com/Kaggle/kaggle-api) (requires accepting the competition rules on Kaggle):
 
 ```bash
 kaggle competitions download -c dlmmdd-workshop-synthetic-source-attribution-challenge
 unzip dlmmdd-workshop-synthetic-source-attribution-challenge.zip -d Data/
 ```
 
-Ensure `Data/Data/` contains `Training/`, `Test/`, `training.csv`, and `test.csv` (or pass a custom directory with `--data-dir` or the `DLMMDD_DATA_DIR` environment variable).
+See [`Data/README.md`](Data/README.md), [`Data/Data/Training/README.md`](Data/Data/Training/README.md), and [`Data/Data/Test/README.md`](Data/Data/Test/README.md) for the exact expected layout (`7,000` training PNGs in `Data/Data/Training/`, `3,000` test PNGs in `Data/Data/Test/`, plus `training.csv`, `test.csv`, `sources.txt`, and `sample_submission.csv`). You can also override the dataset path with `--data-dir` or the `DLMMDD_DATA_DIR` environment variable.
+
+> **Checkpoints:** No `.pth` checkpoints are committed to this repository. Run [`src/spectral_helix.py`](src/spectral_helix.py) (`--mode train` or `--mode all`) to reproduce `spectral_helix_convnext_best.pth` locally.
 
 ---
 
