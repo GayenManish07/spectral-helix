@@ -142,6 +142,7 @@ spectral-helix/
 ├── submission_pseudo.csv          # Tracked best Kaggle submission (3,000 test predictions, ID,TARGET)
 ├── requirements.txt               # Python package dependencies
 ├── .gitignore                     # Ignores raw images, other CSVs & .pth weights; tracks submission_pseudo.csv & Data READMEs
+├── LICENSE                        # MIT License (code & documentation)
 ├── README.md                      # Project documentation
 │
 │   # Local-only artifacts (excluded from Git via .gitignore)
@@ -261,5 +262,6 @@ python src/spectral_helix.py --mode all
 
 ## License & Acknowledgments
 
+- **License:** All source code and documentation in this repository are released under the **MIT License** (see [`LICENSE`](LICENSE)), permitting copying, modification, and redistribution with attribution. Competition datasets remain subject to the DLMMDD Workshop / Kaggle competition rules.
 - Competition hosted by the **DLMMDD Workshop (ICANN)** on Kaggle: [DLMMDD Workshop: Synthetic Image Attribution](https://www.kaggle.com/competitions/dlmmdd-workshop-synthetic-source-attribution-challenge).
 - Built with [PyTorch](https://pytorch.org/) and [TorchVision](https://pytorch.org/vision/) (`ConvNeXt-Tiny` pretrained weights).
